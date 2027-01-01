@@ -1,7 +1,7 @@
 let en=0,m=0
 const $=s=>document.querySelector(s),t=s=>s.split('|')[en]||s.split('|')[0]
-const names=['Ток|Current','Падение напряжения|Voltage drop','Сечение|Cable size','Панели|Solar','АКБ|Battery']
-const titles=['Ток нагрузки|Load current','Падение напряжения|Voltage drop','Сечение по падению напряжения|Area by voltage drop','Выработка солнечных панелей|Solar production','Время работы от АКБ|Battery runtime']
+const names=['Ток|Current','Падение напряжения|Voltage drop','Сечение|Cable size','Панели|Solar','АКБ|Battery','Тест ТОЭ|Circuits quiz','Тест ЭТМ|Materials quiz','Задачи|Practice']
+const titles=['Ток нагрузки|Load current','Падение напряжения|Voltage drop','Сечение по падению напряжения|Area by voltage drop','Выработка солнечных панелей|Solar production','Время работы от АКБ|Battery runtime','Теоретические основы электротехники|Circuit theory','Электротехнические материалы|Electrical materials','Тренажёр расчётов|Calculation practice']
 const labels={ph:'Сеть|Supply',u:'Напряжение, В|Voltage, V',p:'Активная мощность, Вт|Active power, W',f:'Коэффициент мощности, cos φ|Power factor, cos φ',r:'Материал при 20 °C|Material at 20 °C',l:'Длина в одну сторону, м|One-way length, m',i:'Ток, А|Current, A',s:'Сечение жилы, мм²|Conductor area, mm²',d:'Допустимое падение, %|Allowed drop, %',n:'Количество панелей|Panel count',w:'Мощность панели, Вт|Panel rating, W',h:'Пиковые солнечные часы в сутки|Peak sun hours per day',e:'КПД системы, %|System efficiency, %',c:'Ёмкость, А·ч|Capacity, Ah',dod:'Глубина разряда, %|Depth of discharge, %',idle:'Собственные потери инвертора, Вт|Extra inverter idle draw, W'}
 const defaults=[{ph:1,u:230,p:2300,f:1},{ph:1,u:230,r:.0175,l:25,i:16,s:2.5},{ph:1,u:230,r:.0175,l:25,i:16,d:3},{n:6,w:100,h:4,e:80},{u:12.8,c:300,dod:80,p:300,e:90,idle:15}]
 let data=structuredClone(defaults)
@@ -19,12 +19,16 @@ function render(){
  $('nav').innerHTML=names.map((s,i)=>'<button class="'+(m===i?'active':'')+'">'+t(s)+'</button>').join('')
  $('nav').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{m=i;render()})
  $('h1').textContent=t(titles[m])
- $('h2').textContent=t('Параметры|Inputs')
+ $('section').hidden=$('details').hidden=m>=5
+ $('#quiz').hidden=m<5
+ $('a[download]').textContent=t('Исходный код ↓|Source code ↓')
+ if(m>=5)return showQuiz(m-5)
+ $('section h2').textContent=t('Параметры|Inputs')
  $('#reset').textContent=t('↺ Сбросить|↺ Reset')
  $('summary').textContent=t('Формула и допущения|Formula and assumptions')
  $('code').textContent=['I = P / (k × U × cos φ)','ΔU = k × ρ × L × I / S','S = k × ρ × L × I / ΔU','E = N × P × H × η / 1000','t = U × C × DoD / (P / η + P₀)'][m]
  $('p').textContent=t(notes[m])
- $('a').textContent=t('Исходный код ↓|Source code ↓')
+
  $('#fields').replaceChildren()
  for(const key in data[m]){
  let label=document.createElement('label')
